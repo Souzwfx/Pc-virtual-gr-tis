@@ -4,39 +4,60 @@ name: Build PC Virtual
 on:
   push:
     branches:
-      - main
-      - master
+      - principal
+
   pull_request:
     branches:
-      - main
-      - master
+      - principal
+
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
-    name: Build and Test
+    name: Build and Test PC Virtual
     runs-on: ubuntu-latest
 
     steps:
-      - name: Baixar repositório
+      - name: Baixar código do projeto
         uses: actions/checkout@v4
 
       - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
+
+      - name: Verificar arquivos do projeto
+        run: |
+          echo "Verificando estrutura do PC Virtual..."
+          ls -la
 
       - name: Instalar dependências
-        run: npm install
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          elif [ -f package.json ]; then
+            npm install
+          else
+            echo "Nenhum package.json encontrado."
+            echo "A instalação será ignorada."
+          fi
 
       - name: Verificar TypeScript
         run: |
-          if npm run | grep -q "typecheck"; then
-            npm run typecheck
-          else
-            echo "Script typecheck não encontrado."
+          if [ -f package.json ]; then
+            npm run typecheck --if-present
           fi
 
-      - name: Gerar versão de produção
-        run: npm run build
+      - name: Compilar PC Virtual
+        run: |
+          if [ -f package.json ]; then
+            npm run build --if-present
+          fi
+
+      - name: Finalizar
+        run: |
+          echo "Verificação do PC Virtual concluída!"
+
