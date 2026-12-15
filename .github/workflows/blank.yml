@@ -17,11 +17,11 @@ permissions:
 
 jobs:
   build:
-    name: Build and Test PC Virtual
+    name: Construir e Testar
     runs-on: ubuntu-latest
 
     steps:
-      - name: Baixar código do projeto
+      - name: Baixar repositório
         uses: actions/checkout@v4
 
       - name: Configurar Node.js
@@ -29,20 +29,21 @@ jobs:
         with:
           node-version: 22
 
-      - name: Verificar arquivos do projeto
+      - name: Verificar estrutura
         run: |
-          echo "Verificando estrutura do PC Virtual..."
+          echo "Verificando arquivos..."
           ls -la
 
       - name: Instalar dependências
         run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          elif [ -f package.json ]; then
-            npm install
+          if [ -f package.json ]; then
+            if [ -f package-lock.json ]; then
+              npm ci
+            else
+              npm install
+            fi
           else
-            echo "Nenhum package.json encontrado."
-            echo "A instalação será ignorada."
+            echo "package.json ainda não existe."
           fi
 
       - name: Verificar TypeScript
@@ -51,7 +52,7 @@ jobs:
             npm run typecheck --if-present
           fi
 
-      - name: Compilar PC Virtual
+      - name: Compilar projeto
         run: |
           if [ -f package.json ]; then
             npm run build --if-present
@@ -59,5 +60,4 @@ jobs:
 
       - name: Finalizar
         run: |
-          echo "Verificação do PC Virtual concluída!"
-
+          echo "PC Virtual verificado!"
